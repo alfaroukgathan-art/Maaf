@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>maaf ya 🌸</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: #fff8fb;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      padding: 2rem 1rem 3rem;
+    }
+
+    #names-row {
+      display: flex; flex-wrap: wrap; justify-content: center;
+      gap: 6px; margin-bottom: 1.75rem; max-width: 420px;
+    }
+    .name-chip {
+      font-size: 12px; padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid #ED93B1;
+      color: #993556;
+      background: #FBEAF0;
+    }
+
+    #canvas-wrap {
+      position: relative; width: 300px; height: 300px;
+      cursor: pointer; flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+    #canvas-wrap:hover { transform: scale(1.03); }
+    #bouquet-svg { width: 100%; height: 100%; }
+
+    #hint {
+      font-size: 13px; color: #aaa;
+      margin-top: 0.5rem; text-align: center;
+      transition: opacity 0.5s;
+    }
+
+    #progress {
+      display: flex; gap: 7px; margin-top: 1rem; justify-content: center;
+    }
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #e0c8d0; transition: background 0.3s;
+    }
+    .dot.active { background: #D4537E; }
+
+    #msg-box {
+      display: none; max-width: 400px; width: 100%;
+      background: #fff;
+      border: 1px solid #F4C0D1;
+      border-radius: 16px; padding: 1.5rem 1.75rem;
+      margin-top: 1.25rem; text-align: center;
+      box-shadow: 0 2px 16px rgba(212,83,126,0.07);
+    }
+    #msg-box.visible { display: block; animation: fadeUp 0.5s ease both; }
+    @keyframes fadeUp {
+      from { opacity:0; transform: translateY(10px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+    #msg-title {
+      font-size: 15px; font-weight: 600; color: #2c1a22;
+      margin-bottom: 0.6rem;
+    }
+    #msg-body {
+      font-size: 14px; color: #5a3a48; line-height: 1.8;
+    }
+
+    #next-btn {
+      display: none; margin-top: 0.9rem;
+      padding: 0.45rem 1.25rem; font-size: 13px; cursor: pointer;
+      border-radius: 999px; border: 1px solid #ED93B1;
+      background: transparent; color: #993556;
+      transition: background 0.2s;
+    }
+    #next-btn:hover { background: #FBEAF0; }
+    #next-btn.visible { display: inline-block; }
+
+    .petal-burst {
+      position: fixed; pointer-events: none;
+      font-size: 18px; animation: burst 1.3s ease-out forwards;
+    }
+    @keyframes burst {
+      0%   { opacity:1; transform: translate(0,0) scale(1); }
+      100% { opacity:0; transform: translate(var(--dx),var(--dy)) scale(0.3); }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="names-row">
+    <span class="name-chip">Adilla</span>
+    <span class="name-chip">Bilqis</span>
+    <span class="name-chip">Rossa</span>
+    <span class="name-chip">Ilexa</span>
+    <span class="name-chip">Ghaitsa</span>
+    <span class="name-chip">Fachira</span>
+    <span class="name-chip">Nindah</span>
+    <span class="name-chip">Adit</span>
+    <span class="name-chip">Ian</span>
+  </div>
+
+  <div id="canvas-wrap" onclick="onTap()">
+    <svg id="bouquet-svg" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="150" cy="268" rx="36" ry="9" fill="#D3D1C7" opacity="0.35"/>
+      <line x1="150" y1="265" x2="146" y2="192" stroke="#3B6D11" stroke-width="4" stroke-linecap="round"/>
+      <line x1="150" y1="265" x2="155" y2="200" stroke="#27500A" stroke-width="3" stroke-linecap="round"/>
+      <path d="M136 208 Q122 193 124 177 Q140 184 141 198 Z" fill="#5DCAA5" opacity="0.9"/>
+      <path d="M164 216 Q180 200 176 184 Q161 192 161 208 Z" fill="#1D9E75" opacity="0.85"/>
+
+      <ellipse cx="108" cy="148" rx="22" ry="20" fill="#CECBF6"/>
+      <ellipse cx="98" cy="135" rx="11" ry="8" fill="#AFA9EC" transform="rotate(-25 98 135)"/>
+      <ellipse cx="120" cy="134" rx="11" ry="8" fill="#AFA9EC" transform="rotate(25 120 134)"/>
+      <ellipse cx="94" cy="154" rx="10" ry="8" fill="#AFA9EC"/>
+      <ellipse cx="122" cy="154" rx="10" ry="8" fill="#AFA9EC"/>
+      <circle cx="108" cy="147" r="9" fill="#FAC775"/>
+      <circle cx="108" cy="147" r="5" fill="#EF9F27"/>
+
+      <ellipse cx="150" cy="122" rx="27" ry="25" fill="#F4C0D1"/>
+      <ellipse cx="138" cy="108" rx="14" ry="10" fill="#ED93B1" transform="rotate(-30 138 108)"/>
+      <ellipse cx="164" cy="107" rx="14" ry="10" fill="#ED93B1" transform="rotate(30 164 107)"/>
+      <ellipse cx="132" cy="130" rx="13" ry="10" fill="#ED93B1" transform="rotate(-10 132 130)"/>
+      <ellipse cx="168" cy="130" rx="13" ry="10" fill="#ED93B1" transform="rotate(10 168 130)"/>
+      <ellipse cx="150" cy="101" rx="12" ry="8" fill="#F4C0D1"/>
+      <circle cx="150" cy="121" r="11" fill="#FAC775"/>
+      <circle cx="150" cy="121" r="6" fill="#EF9F27"/>
+
+      <ellipse cx="193" cy="148" rx="22" ry="20" fill="#F5C4B3"/>
+      <ellipse cx="182" cy="135" rx="11" ry="8" fill="#F0997B" transform="rotate(-25 182 135)"/>
+      <ellipse cx="205" cy="134" rx="11" ry="8" fill="#F0997B" transform="rotate(25 205 134)"/>
+      <ellipse cx="179" cy="154" rx="10" ry="8" fill="#F0997B"/>
+      <ellipse cx="206" cy="154" rx="10" ry="8" fill="#F0997B"/>
+      <circle cx="193" cy="147" r="9" fill="#FAC775"/>
+      <circle cx="193" cy="147" r="5" fill="#EF9F27"/>
+
+      <ellipse cx="122" cy="100" rx="17" ry="16" fill="#C0DD97"/>
+      <ellipse cx="114" cy="89" rx="9" ry="7" fill="#97C459" transform="rotate(-20 114 89)"/>
+      <ellipse cx="132" cy="88" rx="9" ry="7" fill="#97C459" transform="rotate(20 132 88)"/>
+      <ellipse cx="110" cy="104" rx="8" ry="6" fill="#97C459"/>
+      <ellipse cx="134" cy="104" rx="8" ry="6" fill="#97C459"/>
+      <circle cx="122" cy="99" r="7" fill="#FAC775"/>
+      <circle cx="122" cy="99" r="4" fill="#BA7517"/>
+
+      <ellipse cx="178" cy="100" rx="17" ry="16" fill="#B5D4F4"/>
+      <ellipse cx="170" cy="89" rx="9" ry="7" fill="#85B7EB" transform="rotate(-20 170 89)"/>
+      <ellipse cx="188" cy="88" rx="9" ry="7" fill="#85B7EB" transform="rotate(20 188 88)"/>
+      <ellipse cx="166" cy="104" rx="8" ry="6" fill="#85B7EB"/>
+      <ellipse cx="190" cy="104" rx="8" ry="6" fill="#85B7EB"/>
+      <circle cx="178" cy="99" r="7" fill="#FAC775"/>
+      <circle cx="178" cy="99" r="4" fill="#BA7517"/>
+
+      <path d="M132 252 Q134 238 148 234 Q150 247 148 258 Q139 257 132 252 Z" fill="#F4C0D1" opacity="0.7"/>
+      <path d="M168 252 Q166 238 152 234 Q150 247 152 258 Q161 257 168 252 Z" fill="#CECBF6" opacity="0.7"/>
+
+      <rect x="130" y="248" width="40" height="20" rx="4" fill="#D4537E" opacity="0.9"/>
+      <text x="150" y="262" text-anchor="middle" font-size="9" fill="#FBEAF0" font-family="sans-serif" font-weight="500">maaf ya 🌸</text>
+      <text x="150" y="293" text-anchor="middle" font-size="11" fill="#B4B2A9" font-family="sans-serif">tap bouquet-nya</text>
+    </svg>
+  </div>
+
+  <div id="hint">untuk kalian buka satu-satu</div>
+
+  <div id="progress">
+    <div class="dot" id="d0"></div>
+    <div class="dot" id="d1"></div>
+    <div class="dot" id="d2"></div>
+    <div class="dot" id="d3"></div>
+    <div class="dot" id="d4"></div>
+  </div>
+
+  <div id="msg-box">
+    <div id="msg-title"></div>
+    <div id="msg-body"></div>
+  </div>
+  <button id="next-btn" onclick="nextMsg()">lanjut →</button>
+
+  <script>
+    const messages = [
+      {
+        title: "buat Adilla, Bilqis, Rossa, Ilexa, Ghaitsa, Fachira, Nindah, Adit, Ian",
+        body: "ini buat kalian. dari aku yang masih belajar jadi manusia, apalagi jadi pemimpin."
+      },
+      {
+        title: "sebagai leader yang harusnya jadi pondasi — aku gagal.",
+        body: "maaf. beneran. aku tau kata maaf aja ga cukup, tapi aku mau kalian tau aku sadar."
+      },
+      {
+        title: "emotional control aku? berantakan.",
+        body: "short temper aku bikin kalian ga nyaman. itu ga adil buat kalian yang udah mau percaya sama aku."
+      },
+      {
+        title: "maaf kalau di awal kabinet ini kalian ngerasa — 'kayaknya kahim sebelumnya ga gini deh'",
+        body: "aku belum selesai sama diri aku sendiri. dan itu bukan alasan — itu pengakuan."
+      },
+      {
+        title: "aku malu. tapi aku tetap mau bilang ini.",
+        body: "makasih udah tetap ada. kalian deserve pemimpin yang lebih baik — dan aku akan coba jadi itu. 🌸"
+      }
+    ];
+
+    let step = -1;
+    let tapped = false;
+
+    function onTap() {
+      if (!tapped) {
+        tapped = true;
+        document.getElementById('hint').style.opacity = '0';
+      }
+      nextMsg();
+    }
+
+    function nextMsg() {
+      step++;
+      if (step >= messages.length) step = 0;
+      const m = messages[step];
+      const box = document.getElementById('msg-box');
+      box.classList.remove('visible');
+      void box.offsetWidth;
+      setTimeout(() => {
+        document.getElementById('msg-title').textContent = m.title;
+        document.getElementById('msg-body').textContent = m.body;
+        box.classList.add('visible');
+        updateDots();
+        const btn = document.getElementById('next-btn');
+        btn.classList.add('visible');
+        btn.textContent = step < messages.length - 1 ? 'lanjut →' : 'ulangi dari awal ↺';
+      }, 80);
+      spawnPetals();
+    }
+
+    function updateDots() {
+      for (let i = 0; i < 5; i++) {
+        document.getElementById('d'+i).classList.toggle('active', i === step);
+      }
+    }
+
+    function spawnPetals() {
+      const shapes = ['●','◆','✦','✿','❋'];
+      const colors = ['#ED93B1','#AFA9EC','#F0997B','#97C459','#85B7EB','#FAC775'];
+      for (let i = 0; i < 12; i++) {
+        setTimeout(() => {
+          const el = document.createElement('div');
+          el.className = 'petal-burst';
+          const ox = Math.random() * window.innerWidth;
+          const oy = 100 + Math.random() * 200;
+          const dx = (Math.random()-0.5)*140+'px';
+          const dy = (-60-Math.random()*100)+'px';
+          el.style.cssText = `left:${ox}px;top:${oy}px;color:${colors[Math.floor(Math.random()*colors.length)]};--dx:${dx};--dy:${dy};`;
+          el.textContent = shapes[Math.floor(Math.random()*shapes.length)];
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 1400);
+        }, i*60);
+      }
+    }
+  </script>
+</body>
+</html>
